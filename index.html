@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d71920">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leak Hunt">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>CCI Leakage Hunt</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#1d1d1d,#eee);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#e2e2de,#333);--red:#d71920;--redd:light-dark(#a90f15,#ff6b70);--ok:light-dark(#127a3a,#4cc77a);--chip:light-dark(#f6f6f4,#2a2a2a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+header{background:var(--red);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 0}
+.top{display:flex;align-items:center;gap:12px}
+.badge{background:#fff;color:var(--red);font-weight:800;font-size:18px;padding:8px 10px;border-radius:6px}
+header h1{font-size:26px}
+header p{margin:2px 0 0;opacity:.9;font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.18);color:#fff;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:18px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.first{margin-top:0!important}
+.req{color:var(--redd)}
+input[type=text],input[type=date],select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font-size:16px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot{position:relative;aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;cursor:pointer;overflow:hidden;background:var(--chip)}
+.shot svg{width:30px;height:30px;display:block;margin:0 auto 4px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:20px;cursor:pointer}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.go{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.go:disabled{opacity:.55}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:500;display:none}
+.msg.ok{display:block;background:light-dark(#e7f5ec,#173322);color:var(--ok)}
+.msg.err{display:block;background:light-dark(#fdeaea,#3a1a1a);color:var(--redd)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stats{display:flex;gap:10px;margin:14px 0}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:28px;line-height:1}
+.stat span{color:var(--mute);font-size:14px}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pdf{min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;cursor:pointer}
+.pdf.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.pdf:disabled{opacity:.45}
+.list{display:grid;gap:12px;margin-top:14px}
+.tag{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px}
+.tag h3{font-size:19px}
+.meta{color:var(--mute);font-size:14px;margin-top:2px}
+.ph{display:flex;gap:8px;margin-top:10px}
+.ph img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.del{margin-top:10px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600}
+.del.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.empty{text-align:center;color:var(--mute);padding:32px 12px;border:2px dashed var(--line);border-radius:14px}
+h2{font-size:18px;margin:26px 0 10px}
+.days{display:grid;gap:8px}
+.days button{display:flex;justify-content:space-between;min-height:48px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;padding:16px}
+#zoom img{max-width:100%;max-height:100%;border-radius:8px}
+#zoom.on{display:grid}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><span class="badge">CCI</span><div><h1>Leakage Hunt</h1><p>Log every leak you find, with photos. Works without signal.</p></div></div>
+    <div class="tabs" role="tablist">
+      <button id="tLog" role="tab" aria-selected="true">Log a leak</button>
+      <button id="tRep" role="tab" aria-selected="false">Hunt report</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="pLog">
+  <form class="card" id="form" novalidate>
+    <label class="f first" for="area">Area <span class="req">*</span></label>
+    <select id="area"><option value="">Select area…</option></select>
+
+    <label class="f" for="equip">Equipment name <span class="req">*</span></label>
+    <input type="text" id="equip" placeholder="e.g. Filler valve manifold, Compressor 2" autocomplete="off">
+
+    <label class="f" id="typeL">Leakage type <span class="req">*</span></label>
+    <div class="chips" id="types" role="group" aria-labelledby="typeL"></div>
+    <input type="text" id="other" placeholder="Describe the leak type" style="display:none;margin-top:10px">
+
+    <label class="f">Photos <span class="hint" style="font-weight:400">(1 to 3)</span></label>
+    <div class="shots" id="shots"></div>
+    <p class="hint">Tap a box to open the camera. Take a close-up and a wider shot so the spot is easy to find.</p>
+
+    <label class="f" for="op">Operator name <span class="req">*</span></label>
+    <input type="text" id="op" placeholder="Your name" autocomplete="name">
+    <p class="hint">Date and time are recorded automatically.</p>
+
+    <button class="go" id="save" type="submit">Save leak</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+</section>
+
+<section id="pRep" hidden>
+  <div class="bar">
+    <div><label class="f first" for="day">Hunt date</label><input type="date" id="day"></div>
+    <div><label class="f first" for="fArea">Area</label><select id="fArea"><option value="">All areas</option></select></div>
+  </div>
+  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Leaks found</span></div><div class="stat"><b id="sAreas">0</b><span>Areas</span></div></div>
+  <div class="btns">
+    <button class="pdf" id="share" disabled>Share PDF</button>
+    <button class="pdf alt" id="dl" disabled>Download PDF</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="list" id="list"></div>
+  <h2>Past hunts on this phone</h2>
+  <div class="days" id="days"></div>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-label="Photo"><img alt=""></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const AREAS=["Line 1","Line 2","Utilities","Wastewater","Water Treatment","Quality"];
+const TYPES=["Air","Water","Steam","Condensate","Oil / Lubricant","Hydraulic","CO2","Ammonia","Gas","Other"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const fmtDay=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})};
+const fmtTime=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---- storage on the phone (IndexedDB) ---- */
+let dbp=null;
+function idb(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("leakhunt",1);
+  r.onupgradeneeded=()=>{const s=r.result.createObjectStore("leaks",{keyPath:"id"});s.createIndex("date","date")};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("leaks",mode);const s=t.objectStore("leaks");let out;
+  const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+const addLeak=l=>tx("readwrite",s=>s.put(l));
+const delLeak=id=>tx("readwrite",s=>s.delete(id));
+const allLeaks=()=>tx("readonly",s=>s.getAll());
+try{navigator.storage?.persist?.()}catch(e){}
+
+/* ---- dropdowns, tabs ---- */
+const opts=AREAS.map(a=>`<option>${a}</option>`).join("");
+$("area").insertAdjacentHTML("beforeend",opts);$("fArea").insertAdjacentHTML("beforeend",opts);
+function tab(rep){$("tLog").setAttribute("aria-selected",!rep);$("tRep").setAttribute("aria-selected",rep);$("pLog").hidden=rep;$("pRep").hidden=!rep;if(rep)refresh()}
+$("tLog").onclick=()=>tab(false);$("tRep").onclick=()=>tab(true);
+
+/* ---- leak type chips ---- */
+let type="";
+$("types").innerHTML=TYPES.map(t=>`<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+$("types").onclick=e=>{const b=e.target.closest("button");if(!b)return;type=b.dataset.t;
+  for(const c of $("types").children)c.setAttribute("aria-pressed",c===b);
+  $("other").style.display=type==="Other"?"block":"none";if(type==="Other")$("other").focus()};
+
+/* ---- photo slots ---- */
+let photos=[null,null,null];
+const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function drawShots(){$("shots").innerHTML=photos.map((p,i)=>p
+  ?`<div class="shot"><img src="${p}" alt="Photo ${i+1}"><button type="button" class="x" data-x="${i}" aria-label="Remove photo ${i+1}">×</button></div>`
+  :`<label class="shot"><span>${cam}${i===0?"Take photo":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-i="${i}" aria-label="Photo ${i+1}"></label>`).join("")}
+function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+$("shots").addEventListener("change",async e=>{const inp=e.target;if(!inp.files||!inp.files[0])return;const i=+inp.dataset.i;
+  try{photos[i]=await shrink(inp.files[0],1280,.72);drawShots()}catch(err){show("err","That photo could not be read. Please try again.")}});
+$("shots").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(x){photos[+x.dataset.x]=null;drawShots()}});
+drawShots();
+
+/* ---- save a leak ---- */
+$("op").value=ls.get("lh-op");
+function show(k,t){const m=$("msg");m.className="msg "+k;m.textContent=t}
+$("form").onsubmit=async e=>{e.preventDefault();
+  const area=$("area").value,equip=$("equip").value.trim(),op=$("op").value.trim(),other=$("other").value.trim(),ph=photos.filter(Boolean);
+  const miss=[!area&&"area",!equip&&"equipment name",!type&&"leakage type",type==="Other"&&!other&&"leak type description",!ph.length&&"at least one photo",!op&&"operator name"].filter(Boolean);
+  if(miss.length)return show("err","Please add: "+miss.join(", ")+".");
+  $("save").disabled=true;
+  try{const now=new Date();
+    await addLeak({id:now.getTime()+"-"+Math.random().toString(36).slice(2,7),date:today(),ts:now.getTime(),area,equipment:equip,type:type==="Other"?"Other: "+other:type,operator:op,photos:ph});
+    ls.set("lh-op",op);
+    $("equip").value="";$("other").value="";$("other").style.display="none";type="";photos=[null,null,null];
+    for(const c of $("types").children)c.setAttribute("aria-pressed","false");drawShots();
+    show("ok","Saved at "+fmtTime(now)+". Area kept as "+area+" for the next leak.");window.scrollTo({top:0,behavior:"smooth"});
+  }catch(err){show("err","Could not save. The phone may be out of storage space.")}
+  finally{$("save").disabled=false}};
+
+/* ---- report ---- */
+let all=[];
+$("day").value=today();
+const shown=()=>all.filter(l=>l.date===$("day").value&&(!$("fArea").value||l.area===$("fArea").value)).sort((a,b)=>AREAS.indexOf(a.area)-AREAS.indexOf(b.area)||a.ts-b.ts);
+async function refresh(){try{all=await allLeaks()}catch(e){all=[];$("note").textContent="This phone's browser is blocking storage. Open the link in Chrome or Safari (not private mode)."}render()}
+function render(){const L=shown();
+  $("sAll").textContent=L.length;$("sAreas").textContent=new Set(L.map(l=>l.area)).size;$("share").disabled=$("dl").disabled=!L.length;
+  $("list").innerHTML=L.length?L.map(l=>`<article class="tag"><h3>${esc(l.equipment)}</h3>
+    <div class="meta">${esc(l.area)} · ${esc(l.type)} leak · ${esc(l.operator)}, ${esc(fmtTime(l.ts))}</div>
+    <div class="ph">${l.photos.map((p,i)=>`<img src="${esc(p)}" alt="Photo ${i+1}">`).join("")}</div>
+    <button class="del" data-del="${esc(l.id)}">Delete</button></article>`).join("")
+    :`<div class="empty">No leaks logged ${$("fArea").value?"in "+esc($("fArea").value)+" ":""}on ${esc(fmtDay($("day").value))}.</div>`;
+  const byDay={};all.forEach(l=>byDay[l.date]=(byDay[l.date]||0)+1);
+  const ds=Object.keys(byDay).sort().reverse();
+  $("days").innerHTML=ds.length?ds.map(d=>`<button data-day="${d}"><span>${esc(fmtDay(d))}</span><b>${byDay[d]} leak${byDay[d]>1?"s":""}</b></button>`).join(""):`<p class="hint">Nothing saved yet.</p>`}
+$("list").onclick=async e=>{const im=e.target.closest(".ph img");if(im){$("zoom").querySelector("img").src=im.src;$("zoom").classList.add("on");return}
+  const b=e.target.closest("[data-del]");if(!b)return;
+  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Tap again to delete";return}
+  await delLeak(b.dataset.del);refresh()};
+$("days").onclick=e=>{const b=e.target.closest("[data-day]");if(b){$("day").value=b.dataset.day;$("fArea").value="";render();window.scrollTo({top:0,behavior:"smooth"})}};
+$("zoom").onclick=()=>$("zoom").classList.remove("on");
+$("day").onchange=render;$("fArea").onchange=render;
+
+/* ---- PDF ---- */
+function buildPdf(L){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=210,M=14;let y=0;
+  const sub=fmtDay($("day").value)+"  ·  "+($("fArea").value||"All areas");
+  const head=()=>{doc.setFillColor(215,25,32);doc.rect(0,0,W,22,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);
+    doc.text("CCI  |  Leakage Hunt Report",M,11);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(sub,M,17.5);
+    doc.text("Generated "+new Date().toLocaleString("en-GB"),W-M,17.5,{align:"right"});doc.setTextColor(30);y=31};
+  head();
+  const ops=[...new Set(L.map(l=>l.operator))].join(", ");
+  doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Summary",M,y);y+=6;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(`Total leaks: ${L.length}`,M,y);y+=5;
+  doc.text(doc.splitTextToSize("Operator(s): "+ops,W-2*M),M,y);y+=7;
+  const count=k=>{const m={};L.forEach(l=>{const v=k==="type"?l.type.split(":")[0]:l[k];m[v]=(m[v]||0)+1});return m};
+  const tbl=(title,m,x)=>{let yy=y;doc.setFont("helvetica","bold");doc.text(title,x,yy);doc.text("Count",x+70,yy,{align:"right"});yy+=1.5;doc.setDrawColor(200);doc.line(x,yy,x+72,yy);yy+=5;doc.setFont("helvetica","normal");
+    Object.entries(m).forEach(([k,v])=>{doc.text(k,x,yy);doc.text(String(v),x+70,yy,{align:"right"});yy+=5.5});return yy};
+  y=Math.max(tbl("By area",count("area"),M),tbl("By leak type",count("type"),M+92))+6;
+  L.forEach((l,i)=>{const h=l.photos.length?74:22;if(y+h>285){doc.addPage();head()}
+    doc.setFillColor(215,25,32);doc.rect(M,y-4,1.6,h-6,"F");
+    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(`${i+1}. ${l.equipment}`,M+5,y);
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);
+    doc.text(`Area: ${l.area}    Type: ${l.type}    Operator: ${l.operator}    Time: ${fmtTime(l.ts)}`,M+5,y+5.5);
+    let x=M+5;l.photos.forEach(p=>{const pr=doc.getImageProperties(p);const ih=54,iw=Math.min(57,ih*pr.width/pr.height);doc.addImage(p,"JPEG",x,y+9,iw,ih);x+=iw+3});
+    y+=h;doc.setDrawColor(225);doc.line(M,y-5,W-M,y-5)});
+  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Page ${p} of ${n}`,W-M,292,{align:"right"})}
+  return doc}
+const pdfName=()=>`CCI Leakage Hunt ${$("day").value}${$("fArea").value?" "+$("fArea").value:""}.pdf`;
+$("dl").onclick=()=>{const L=shown();if(!L.length)return;try{buildPdf(L).save(pdfName());$("note").textContent="PDF saved to your Downloads."}catch(e){$("note").textContent="The PDF could not be created."}};
+$("share").onclick=async()=>{const L=shown();if(!L.length)return;
+  try{const blob=buildPdf(L).output("blob");const file=new File([blob],pdfName(),{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Leakage Hunt Report"});$("note").textContent=""}
+    else{buildPdf(L).save(pdfName());$("note").textContent="Sharing isn't supported here, so the PDF was downloaded instead. Send it from your Downloads."}}
+  catch(e){if(e&&e.name!=="AbortError")$("note").textContent="Could not share the PDF. Try Download instead."}};
+
+/* ---- offline support ---- */
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
