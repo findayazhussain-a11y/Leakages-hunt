@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <title>CCI Leakage Hunt</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#1d1d1d,#eee);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#e2e2de,#333);--red:#d71920;--redd:light-dark(#a90f15,#ff6b70);--ok:light-dark(#127a3a,#4cc77a);--chip:light-dark(#f6f6f4,#2a2a2a)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#1d1d1d,#eee);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#e2e2de,#333);--red:#d71920;--redd:light-dark(#a90f15,#ff6b70);--ok:light-dark(#127a3a,#4cc77a);--chip:light-dark(#f6f6f4,#2a2a2a);--open:light-dark(#a35f00,#f0b04a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{line-height:1.15;margin:0}
@@ -69,25 +69,66 @@ h2{font-size:18px;margin:26px 0 10px}
 .days{display:grid;gap:8px}
 .days button{display:flex;justify-content:space-between;min-height:48px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
+.sync{display:none;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3df,#3a2a10);color:var(--open);font-weight:600;font-size:15px}
+.sync.on{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sync button{flex:none;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.tag.fixed{border-left-color:var(--ok)}
+.pill{float:right;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:light-dark(#fff3df,#3a2a10);color:var(--open);margin-left:8px}
+.fixed .pill{background:light-dark(#e7f5ec,#173322);color:var(--ok)}
+.wait .pill{background:var(--chip);color:var(--mute)}
+.fx{margin-top:10px;margin-right:6px;min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:var(--ok);color:#fff;font-weight:600;cursor:pointer}
+.fx.re{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.ph img.load{background:var(--chip)}
+.admin{margin-top:28px;text-align:center}
+.admin button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer}
+.pin{margin-top:10px}
+input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font-size:16px}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;padding:16px}
 #zoom img{max-width:100%;max-height:100%;border-radius:8px}
 #zoom.on{display:grid}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.who{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;text-align:right}
+@media(max-width:480px){#whoName{display:none}}
+.who button{white-space:nowrap;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:8px;min-height:36px;padding:4px 10px;cursor:pointer;font-weight:600}
+.signin{max-width:440px;margin:40px auto;text-align:center}
+.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:17px;cursor:pointer}
+.gbtn svg{width:22px;height:22px}
+.daynav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+.daynav button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-size:20px;cursor:pointer}
+.bar3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.adm .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.adm .row button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.adm .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.adm .add button{min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.wait .pill{background:var(--chip);color:var(--mute)}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="top"><span class="badge">CCI</span><div><h1>Leakage Hunt</h1><p>Log every leak you find, with photos. Works without signal.</p></div></div>
-    <div class="tabs" role="tablist">
+    <div class="top"><span class="badge">CCI</span><div><h1>Leakage Hunt</h1><p>Log every leak you find, with photos.</p></div>
+      <div class="who" id="who" hidden><span id="whoName"></span><button id="out" type="button">Sign out</button></div></div>
+    <div class="tabs" role="tablist" id="tabs" hidden>
       <button id="tLog" role="tab" aria-selected="true">Log a leak</button>
-      <button id="tRep" role="tab" aria-selected="false">Hunt report</button>
+      <button id="tRep" role="tab" aria-selected="false">Reports</button>
+      <button id="tAdm" role="tab" aria-selected="false" hidden>Admin</button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-<section id="pLog">
+<section id="pSign" class="signin">
+  <div class="card">
+    <h2 style="margin:0 0 8px">Sign in to start</h2>
+    <p class="hint" style="margin-bottom:18px">Use your Gmail account. You only need to do this once on each phone.</p>
+    <button class="gbtn" id="gsign" type="button"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
+    <p class="note" id="signMsg"></p>
+  </div>
+</section>
+
+<div class="sync" id="sync" role="status"><span id="syncTxt"></span></div>
+
+<section id="pLog" hidden>
   <form class="card" id="form" novalidate>
     <label class="f first" for="area">Area <span class="req">*</span></label>
     <select id="area"><option value="">Select area…</option></select>
@@ -113,152 +154,279 @@ h2{font-size:18px;margin:26px 0 10px}
 </section>
 
 <section id="pRep" hidden>
-  <div class="bar">
-    <div><label class="f first" for="day">Hunt date</label><input type="date" id="day"></div>
+  <label class="f first" for="day">Date</label>
+  <div class="daynav"><button type="button" id="prev" aria-label="Previous day">‹</button><input type="date" id="day"><button type="button" id="next" aria-label="Next day">›</button></div>
+  <div class="bar3">
     <div><label class="f first" for="fArea">Area</label><select id="fArea"><option value="">All areas</option></select></div>
+    <div id="fOpWrap" hidden><label class="f first" for="fOp">Operator</label><select id="fOp"><option value="">All operators</option></select></div>
   </div>
-  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Leaks found</span></div><div class="stat"><b id="sAreas">0</b><span>Areas</span></div></div>
+  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Leaks found</span></div><div class="stat"><b id="sOpen" style="color:var(--open)">0</b><span>Open</span></div><div class="stat"><b id="sFix" style="color:var(--ok)">0</b><span>Fixed</span></div></div>
   <div class="btns">
     <button class="pdf" id="share" disabled>Share PDF</button>
     <button class="pdf alt" id="dl" disabled>Download PDF</button>
   </div>
   <p class="note" id="note"></p>
   <div class="list" id="list"></div>
-  <h2>Past hunts on this phone</h2>
-  <div class="days" id="days"></div>
+</section>
+
+<section id="pAdm" class="adm" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px">Admins</h2>
+    <p class="hint">Admins see every operator's leaks, can mark them fixed, and can add other admins.</p>
+    <div id="admins"></div>
+    <form class="add" id="addAdm"><input type="text" id="admEmail" placeholder="name@gmail.com" inputmode="email" autocomplete="off"><button type="submit">Add</button></form>
+    <p class="note" id="admMsg"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin:0 0 4px">All data</h2>
+    <p class="hint">Download every leak from the last 3 months as a spreadsheet (CSV opens in Excel). Leaks older than 90 days are deleted automatically.</p>
+    <button class="pdf" id="csv" style="width:100%;margin-top:12px">Download all data (CSV)</button>
+    <p class="note" id="csvMsg"></p>
+  </div>
 </section>
 </main>
 <div id="zoom" role="dialog" aria-label="Photo"><img alt=""></div>
 
+<script src="firebase-config.js"></script>
 <script src="jspdf.umd.min.js"></script>
-<script>
-{
-const AREAS=["Line 1","Line 2","Utilities","Wastewater","Water Treatment","Quality"];
-const TYPES=["Air","Water","Steam","Condensate","Oil / Lubricant","Hydraulic","CO2","Ammonia","Gas","Other"];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pad=n=>String(n).padStart(2,"0");
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const fmtDay=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})};
-const fmtTime=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, setDoc, query, where, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ---- storage on the phone (IndexedDB) ---- */
-let dbp=null;
-function idb(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("leakhunt",1);
-  r.onupgradeneeded=()=>{const s=r.result.createObjectStore("leaks",{keyPath:"id"});s.createIndex("date","date")};
-  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
-async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("leaks",mode);const s=t.objectStore("leaks");let out;
-  const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
-const addLeak=l=>tx("readwrite",s=>s.put(l));
-const delLeak=id=>tx("readwrite",s=>s.delete(id));
-const allLeaks=()=>tx("readonly",s=>s.getAll());
-try{navigator.storage?.persist?.()}catch(e){}
+const OWNER = "findayazhussain@gmail.com";
+const AREAS = ["Line 1","Line 2","Utilities","Wastewater","Water Treatment","Quality"];
+const TYPES = ["Air","Water","Steam","Condensate","Oil / Lubricant","Hydraulic","CO2","Ammonia","Gas","Other"];
+const KEEP_DAYS = 90;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => ymd(new Date());
+const shiftDay = (s,n) => { const [y,m,d]=s.split("-").map(Number); return ymd(new Date(y,m-1,d+n)); };
+const fmtDay = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const fmtTime = t => new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const isImg = s => /^data:image\/(jpeg|png|webp);base64,/.test(String(s));
+const ls = { get(k){try{return localStorage.getItem(k)||""}catch(e){return""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 
-/* ---- dropdowns, tabs ---- */
-const opts=AREAS.map(a=>`<option>${a}</option>`).join("");
-$("area").insertAdjacentHTML("beforeend",opts);$("fArea").insertAdjacentHTML("beforeend",opts);
-function tab(rep){$("tLog").setAttribute("aria-selected",!rep);$("tRep").setAttribute("aria-selected",rep);$("pLog").hidden=rep;$("pRep").hidden=!rep;if(rep)refresh()}
-$("tLog").onclick=()=>tab(false);$("tRep").onclick=()=>tab(true);
+/* ---- Firebase ---- */
+const cfg = window.FIREBASE_CONFIG || {};
+if (!cfg.apiKey) { $("signMsg").textContent = "Setup not finished: firebase-config.js is still empty."; $("gsign").disabled = true; throw new Error("no config"); }
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = initializeFirestore(app, {}); }
 
-/* ---- leak type chips ---- */
-let type="";
-$("types").innerHTML=TYPES.map(t=>`<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("");
-$("types").onclick=e=>{const b=e.target.closest("button");if(!b)return;type=b.dataset.t;
-  for(const c of $("types").children)c.setAttribute("aria-pressed",c===b);
-  $("other").style.display=type==="Other"?"block":"none";if(type==="Other")$("other").focus()};
+let user = null, isAdmin = false;
 
-/* ---- photo slots ---- */
-let photos=[null,null,null];
-const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-function drawShots(){$("shots").innerHTML=photos.map((p,i)=>p
-  ?`<div class="shot"><img src="${p}" alt="Photo ${i+1}"><button type="button" class="x" data-x="${i}" aria-label="Remove photo ${i+1}">×</button></div>`
-  :`<label class="shot"><span>${cam}${i===0?"Take photo":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-i="${i}" aria-label="Photo ${i+1}"></label>`).join("")}
-function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
-  img.onload=()=>{const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
-    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};
-  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
-$("shots").addEventListener("change",async e=>{const inp=e.target;if(!inp.files||!inp.files[0])return;const i=+inp.dataset.i;
-  try{photos[i]=await shrink(inp.files[0],1280,.72);drawShots()}catch(err){show("err","That photo could not be read. Please try again.")}});
-$("shots").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(x){photos[+x.dataset.x]=null;drawShots()}});
+/* ---- sign in / out ---- */
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+$("gsign").onclick = async () => {
+  $("signMsg").textContent = "";
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)) { try { await signInWithRedirect(auth, provider); } catch (e2) { $("signMsg").textContent = "Sign-in failed: " + e2.code; } }
+    else if (e.code !== "auth/popup-closed-by-user") $("signMsg").textContent = e.code === "auth/unauthorized-domain" ? "This web address isn't allowed yet. Add it in Firebase → Authentication → Settings → Authorized domains." : e.code === "auth/network-request-failed" ? "No signal. Connect to the internet for the first sign-in." : "Sign-in failed: " + e.code;
+  }
+};
+getRedirectResult(auth).catch(e => { $("signMsg").textContent = "Sign-in failed: " + e.code; });
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  user = u; stopAll();
+  $("pSign").hidden = !!u; $("tabs").hidden = !u; $("who").hidden = !u; $("sync").classList.remove("on");
+  if (!u) { for (const p of ["pLog","pRep","pAdm"]) $(p).hidden = true; return; }
+  $("whoName").textContent = u.displayName || u.email;
+  $("op").value = ls.get("lh-op-" + u.uid) || u.displayName || "";
+  isAdmin = u.email === OWNER;
+  if (!isAdmin) { try { isAdmin = (await getDoc(doc(db, "admins", u.email))).exists(); } catch (e) {} }
+  $("tAdm").hidden = !isAdmin; $("fOpWrap").hidden = !isAdmin;
+  tab("pLog"); watchMine(); if (isAdmin) { watchAdmins(); cleanup(); }
+});
+
+/* ---- tabs ---- */
+const TABS = { tLog: "pLog", tRep: "pRep", tAdm: "pAdm" };
+function tab(p) { for (const [t, s] of Object.entries(TABS)) { $(t).setAttribute("aria-selected", s === p); $(s).hidden = s !== p; } if (p === "pRep") watchDay(); }
+for (const t of Object.keys(TABS)) $(t).onclick = () => tab(TABS[t]);
+
+/* ---- form controls ---- */
+const opts = AREAS.map(a => `<option>${a}</option>`).join("");
+$("area").insertAdjacentHTML("beforeend", opts); $("fArea").insertAdjacentHTML("beforeend", opts);
+let type = "";
+$("types").innerHTML = TYPES.map(t => `<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+$("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t;
+  for (const c of $("types").children) c.setAttribute("aria-pressed", c === b);
+  $("other").style.display = type === "Other" ? "block" : "none"; if (type === "Other") $("other").focus(); };
+
+let photos = [null,null,null];
+const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function drawShots() { $("shots").innerHTML = photos.map((p,i) => p
+  ? `<div class="shot"><img src="${p}" alt="Photo ${i+1}"><button type="button" class="x" data-x="${i}" aria-label="Remove photo ${i+1}">×</button></div>`
+  : `<label class="shot"><span>${cam}${i===0?"Take photo":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-i="${i}" aria-label="Photo ${i+1}"></label>`).join(""); }
+function shrink(file, max, q) { return new Promise((res, rej) => { const url = URL.createObjectURL(file); const img = new Image();
+  img.onload = () => { const s = Math.min(1, max/Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q)); };
+  img.onerror = () => { URL.revokeObjectURL(url); rej(); }; img.src = url; }); }
+$("shots").addEventListener("change", async e => { const inp = e.target; if (!inp.files || !inp.files[0]) return; const i = +inp.dataset.i;
+  try { photos[i] = await shrink(inp.files[0], 1024, .65); drawShots(); } catch (err) { show("err","That photo could not be read. Please try again."); } });
+$("shots").addEventListener("click", e => { const x = e.target.closest("[data-x]"); if (x) { photos[+x.dataset.x] = null; drawShots(); } });
 drawShots();
 
-/* ---- save a leak ---- */
-$("op").value=ls.get("lh-op");
-function show(k,t){const m=$("msg");m.className="msg "+k;m.textContent=t}
-$("form").onsubmit=async e=>{e.preventDefault();
-  const area=$("area").value,equip=$("equip").value.trim(),op=$("op").value.trim(),other=$("other").value.trim(),ph=photos.filter(Boolean);
-  const miss=[!area&&"area",!equip&&"equipment name",!type&&"leakage type",type==="Other"&&!other&&"leak type description",!ph.length&&"at least one photo",!op&&"operator name"].filter(Boolean);
-  if(miss.length)return show("err","Please add: "+miss.join(", ")+".");
-  $("save").disabled=true;
-  try{const now=new Date();
-    await addLeak({id:now.getTime()+"-"+Math.random().toString(36).slice(2,7),date:today(),ts:now.getTime(),area,equipment:equip,type:type==="Other"?"Other: "+other:type,operator:op,photos:ph});
-    ls.set("lh-op",op);
-    $("equip").value="";$("other").value="";$("other").style.display="none";type="";photos=[null,null,null];
-    for(const c of $("types").children)c.setAttribute("aria-pressed","false");drawShots();
-    show("ok","Saved at "+fmtTime(now)+". Area kept as "+area+" for the next leak.");window.scrollTo({top:0,behavior:"smooth"});
-  }catch(err){show("err","Could not save. The phone may be out of storage space.")}
-  finally{$("save").disabled=false}};
+/* ---- save a leak: written to the phone at once, uploaded when there's signal ---- */
+function show(k, t) { const m = $("msg"); m.className = "msg " + k; m.textContent = t; }
+$("form").onsubmit = e => { e.preventDefault(); if (!user) return;
+  const area = $("area").value, equip = $("equip").value.trim(), op = $("op").value.trim(), other = $("other").value.trim(), ph = photos.filter(Boolean);
+  const miss = [!area&&"area", !equip&&"equipment name", !type&&"leakage type", type==="Other"&&!other&&"leak type description", !ph.length&&"at least one photo", !op&&"operator name"].filter(Boolean);
+  if (miss.length) return show("err", "Please add: " + miss.join(", ") + ".");
+  const now = new Date(), ref = doc(collection(db, "leaks")), b = writeBatch(db);
+  ph.forEach((p, i) => b.set(doc(db, "photos", ref.id + "_" + i), { uid: user.uid, leakId: ref.id, date: today(), data: p }));
+  b.set(ref, { uid: user.uid, email: user.email, operator: op, date: today(), ts: now.getTime(), createdAt: serverTimestamp(),
+    area, equipment: equip, type: type === "Other" ? "Other: " + other : type, photoCount: ph.length, fixed: false });
+  b.commit().catch(err => show("err", err.code === "permission-denied" ? "Not allowed to save. Ask the admin to check the setup." : "Upload failed: " + (err.code || err.message)));
+  ls.set("lh-op-" + user.uid, op);
+  $("equip").value = ""; $("other").value = ""; $("other").style.display = "none"; type = ""; photos = [null,null,null];
+  for (const c of $("types").children) c.setAttribute("aria-pressed","false"); drawShots();
+  show("ok", `Saved at ${fmtTime(now)}${navigator.onLine ? "" : ", will upload when signal is back"}. Area kept as ${area}.`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
-/* ---- report ---- */
-let all=[];
-$("day").value=today();
-const shown=()=>all.filter(l=>l.date===$("day").value&&(!$("fArea").value||l.area===$("fArea").value)).sort((a,b)=>AREAS.indexOf(a.area)-AREAS.indexOf(b.area)||a.ts-b.ts);
-async function refresh(){try{all=await allLeaks()}catch(e){all=[];$("note").textContent="This phone's browser is blocking storage. Open the link in Chrome or Safari (not private mode)."}render()}
-function render(){const L=shown();
-  $("sAll").textContent=L.length;$("sAreas").textContent=new Set(L.map(l=>l.area)).size;$("share").disabled=$("dl").disabled=!L.length;
-  $("list").innerHTML=L.length?L.map(l=>`<article class="tag"><h3>${esc(l.equipment)}</h3>
-    <div class="meta">${esc(l.area)} · ${esc(l.type)} leak · ${esc(l.operator)}, ${esc(fmtTime(l.ts))}</div>
-    <div class="ph">${l.photos.map((p,i)=>`<img src="${esc(p)}" alt="Photo ${i+1}">`).join("")}</div>
-    <button class="del" data-del="${esc(l.id)}">Delete</button></article>`).join("")
-    :`<div class="empty">No leaks logged ${$("fArea").value?"in "+esc($("fArea").value)+" ":""}on ${esc(fmtDay($("day").value))}.</div>`;
-  const byDay={};all.forEach(l=>byDay[l.date]=(byDay[l.date]||0)+1);
-  const ds=Object.keys(byDay).sort().reverse();
-  $("days").innerHTML=ds.length?ds.map(d=>`<button data-day="${d}"><span>${esc(fmtDay(d))}</span><b>${byDay[d]} leak${byDay[d]>1?"s":""}</b></button>`).join(""):`<p class="hint">Nothing saved yet.</p>`}
-$("list").onclick=async e=>{const im=e.target.closest(".ph img");if(im){$("zoom").querySelector("img").src=im.src;$("zoom").classList.add("on");return}
-  const b=e.target.closest("[data-del]");if(!b)return;
-  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Tap again to delete";return}
-  await delLeak(b.dataset.del);refresh()};
-$("days").onclick=e=>{const b=e.target.closest("[data-day]");if(b){$("day").value=b.dataset.day;$("fArea").value="";render();window.scrollTo({top:0,behavior:"smooth"})}};
-$("zoom").onclick=()=>$("zoom").classList.remove("on");
-$("day").onchange=render;$("fArea").onchange=render;
+/* ---- live listeners ---- */
+let unMine = null, unDay = null, unAdm = null;
+function stopAll() { for (const u of [unMine, unDay, unAdm]) u && u(); unMine = unDay = unAdm = null; }
+function watchMine() { // own leaks not yet uploaded -> banner
+  unMine && unMine();
+  unMine = onSnapshot(query(collection(db, "leaks"), where("uid","==",user.uid), where("date","==",today())), { includeMetadataChanges: true }, s => {
+    const n = s.docs.filter(d => d.metadata.hasPendingWrites).length;
+    $("sync").classList.toggle("on", n > 0);
+    $("syncTxt").textContent = `${n} leak${n>1?"s":""} waiting to upload${navigator.onLine ? "…" : " (no signal, will upload automatically)"}`;
+  }, () => {});
+}
+window.addEventListener("online", () => $("syncTxt").textContent = $("syncTxt").textContent.replace(/ \(no signal.*\)/, "…"));
+
+/* ---- reports ---- */
+let rows = []; const photoCache = {};
+$("day").value = today();
+function watchDay() {
+  unDay && unDay(); if (!user) return; const day = $("day").value; if (!day) return;
+  $("list").innerHTML = '<div class="empty">Loading…</div>';
+  const q = isAdmin ? query(collection(db, "leaks"), where("date","==",day)) : query(collection(db, "leaks"), where("uid","==",user.uid), where("date","==",day));
+  unDay = onSnapshot(q, { includeMetadataChanges: true }, s => {
+    rows = s.docs.map(d => ({ id: d.id, ...d.data(), wait: d.metadata.hasPendingWrites }));
+    $("note").textContent = s.metadata.fromCache && !navigator.onLine ? "No signal. Showing what this phone already has." : "";
+    const ops = [...new Set(rows.map(r => r.operator))].sort(), cur = $("fOp").value;
+    $("fOp").innerHTML = '<option value="">All operators</option>' + ops.map(o => `<option${o===cur?" selected":""}>${esc(o)}</option>`).join("");
+    render();
+  }, e => { $("list").innerHTML = `<div class="empty">Couldn't load leaks (${esc(e.code)}).</div>`; });
+}
+const shown = () => rows.filter(l => (!$("fArea").value || l.area === $("fArea").value) && (!$("fOp").value || l.operator === $("fOp").value))
+  .sort((a,b) => AREAS.indexOf(a.area) - AREAS.indexOf(b.area) || a.ts - b.ts);
+function render() {
+  const L = shown(), fx = L.filter(l => l.fixed).length;
+  $("sAll").textContent = L.length; $("sFix").textContent = fx; $("sOpen").textContent = L.length - fx; $("share").disabled = $("dl").disabled = !L.length;
+  $("list").innerHTML = L.length ? L.map(l => `<article class="tag${l.fixed?" fixed":""}${l.wait?" wait":""}">
+    <span class="pill">${l.wait ? "Uploading…" : l.fixed ? "Fixed" : "Open"}</span><h3>${esc(l.equipment)}</h3>
+    <div class="meta">${esc(l.area)} · ${esc(l.type)} leak · ${esc(l.operator)}, ${esc(fmtTime(l.ts))}${l.fixed && l.fixedAt ? " · fixed " + esc(new Date(l.fixedAt).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})) : ""}</div>
+    <div class="ph">${Array.from({ length: l.photoCount || 0 }, (_, i) => { const pid = l.id + "_" + i; return `<img data-pid="${esc(pid)}" src="${isImg(photoCache[pid]) ? photoCache[pid] : ""}" alt="Photo ${i+1}">`; }).join("")}</div>
+    ${isAdmin && !l.wait ? `<button class="fx${l.fixed ? " re" : ""}" data-fix="${esc(l.id)}">${l.fixed ? "Reopen" : "Mark fixed"}</button>` : ""}
+    ${(isAdmin || l.uid === user.uid) ? `<button class="del" data-del="${esc(l.id)}">Delete</button>` : ""}</article>`).join("")
+    : `<div class="empty">No leaks ${isAdmin ? "" : "logged by you "}${$("fArea").value ? "in " + esc($("fArea").value) + " " : ""}on ${esc(fmtDay($("day").value))}.</div>`;
+  loadPhotos();
+}
+async function getPhoto(pid) { if (!photoCache[pid]) { const s = await getDoc(doc(db, "photos", pid)); const d = s.exists() ? s.data().data : ""; if (isImg(d)) photoCache[pid] = d; } return photoCache[pid]; }
+async function loadPhotos() { for (const im of [...document.querySelectorAll("img[data-pid]")].filter(i => !i.getAttribute("src"))) { try { const d = await getPhoto(im.dataset.pid); if (d) im.src = d; } catch (e) {} } }
+$("list").onclick = async e => {
+  const im = e.target.closest(".ph img"); if (im && im.getAttribute("src")) { $("zoom").querySelector("img").src = im.src; $("zoom").classList.add("on"); return; }
+  const f = e.target.closest("[data-fix]");
+  if (f) { const l = rows.find(r => r.id === f.dataset.fix); f.disabled = true;
+    updateDoc(doc(db, "leaks", l.id), l.fixed ? { fixed: false, fixedAt: null, fixedBy: null } : { fixed: true, fixedAt: Date.now(), fixedBy: user.email })
+      .catch(err => $("note").textContent = "Couldn't update: " + err.code); return; }
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Tap again to delete"; return; }
+  removeLeak(rows.find(r => r.id === b.dataset.del)).catch(err => $("note").textContent = "Couldn't delete: " + err.code);
+};
+async function removeLeak(l) { const b = writeBatch(db); for (let i = 0; i < (l.photoCount || 0); i++) b.delete(doc(db, "photos", l.id + "_" + i)); b.delete(doc(db, "leaks", l.id)); await b.commit(); }
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+$("day").onchange = watchDay; $("fArea").onchange = render; $("fOp").onchange = render;
+$("prev").onclick = () => { $("day").value = shiftDay($("day").value || today(), -1); watchDay(); };
+$("next").onclick = () => { $("day").value = shiftDay($("day").value || today(), 1); watchDay(); };
+
+/* ---- admin: admins list, CSV, 90-day cleanup ---- */
+function watchAdmins() {
+  unAdm && unAdm();
+  unAdm = onSnapshot(collection(db, "admins"), s => {
+    const list = [{ id: OWNER, owner: true }, ...s.docs.filter(d => d.id !== OWNER).map(d => ({ id: d.id }))];
+    $("admins").innerHTML = list.map(a => `<div class="row"><span>${esc(a.id)}</span>${a.owner ? '<span class="hint">Owner</span>' : `<button data-rm="${esc(a.id)}">Remove</button>`}</div>`).join("");
+  }, () => {});
+}
+$("admins").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return;
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Tap to confirm"; return; }
+  deleteDoc(doc(db, "admins", b.dataset.rm)).catch(err => $("admMsg").textContent = "Couldn't remove: " + err.code); };
+$("addAdm").onsubmit = e => { e.preventDefault(); const m = $("admEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { $("admMsg").textContent = "Enter a full email address."; return; }
+  setDoc(doc(db, "admins", m), { addedBy: user.email, at: Date.now() }).then(() => { $("admMsg").textContent = m + " is now an admin. They see it next time they open the app."; $("admEmail").value = ""; })
+    .catch(err => $("admMsg").textContent = "Couldn't add: " + err.code); };
+
+async function cleanup() { // delete leaks older than 90 days, at most once a day
+  if (ls.get("lh-clean") === today() || !navigator.onLine) return;
+  try { const cut = shiftDay(today(), -KEEP_DAYS); let n = 0;
+    for (;;) { const s = await getDocs(query(collection(db, "leaks"), where("date","<",cut), limit(100))); if (s.empty) break;
+      for (const d of s.docs) { await removeLeak({ id: d.id, ...d.data() }); n++; } }
+    ls.set("lh-clean", today()); if (n) $("csvMsg").textContent = `Removed ${n} leak${n>1?"s":""} older than 90 days.`;
+  } catch (e) {}
+}
+$("csv").onclick = async () => { $("csvMsg").textContent = "Collecting…";
+  try { const s = await getDocs(collection(db, "leaks"));
+    const head = ["Date","Time","Area","Equipment","Leak type","Operator","Operator email","Status","Fixed on","Photos"];
+    const q = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+    const lines = s.docs.map(d => d.data()).sort((a,b) => a.ts - b.ts).map(l => [l.date, fmtTime(l.ts), l.area, l.equipment, l.type, l.operator, l.email, l.fixed ? "Fixed" : "Open",
+      l.fixedAt ? new Date(l.fixedAt).toLocaleString("en-GB") : "", l.photoCount].map(q).join(","));
+    saveFile(new Blob(["﻿" + [head.map(q).join(","), ...lines].join("\r\n")], { type: "text/csv" }), `CCI Leakage Hunt all data ${today()}.csv`);
+    $("csvMsg").textContent = `${lines.length} leaks downloaded.`;
+  } catch (e) { $("csvMsg").textContent = "Couldn't download: " + (e.code || e.message); } };
+function saveFile(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* ---- PDF ---- */
-function buildPdf(L){
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=210,M=14;let y=0;
-  const sub=fmtDay($("day").value)+"  ·  "+($("fArea").value||"All areas");
-  const head=()=>{doc.setFillColor(215,25,32);doc.rect(0,0,W,22,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);
-    doc.text("CCI  |  Leakage Hunt Report",M,11);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(sub,M,17.5);
-    doc.text("Generated "+new Date().toLocaleString("en-GB"),W-M,17.5,{align:"right"});doc.setTextColor(30);y=31};
+async function pdfRows() { const L = shown(); $("note").textContent = "Collecting photos…";
+  for (const l of L) { l.photos = []; for (let i = 0; i < (l.photoCount || 0); i++) { try { const p = await getPhoto(l.id + "_" + i); if (p) l.photos.push(p); } catch (e) {} } }
+  $("note").textContent = ""; return L; }
+function buildPdf(L) {
+  const { jsPDF } = window.jspdf; const d = new jsPDF({ unit: "mm", format: "a4" }); const W = 210, M = 14; let y = 0;
+  const who = isAdmin ? ($("fOp").value || "All operators") : (L[0]?.operator || "");
+  const sub = fmtDay($("day").value) + "  ·  " + ($("fArea").value || "All areas") + "  ·  " + who;
+  const head = () => { d.setFillColor(215,25,32); d.rect(0,0,W,22,"F"); d.setTextColor(255); d.setFont("helvetica","bold"); d.setFontSize(16);
+    d.text("CCI  |  Leakage Hunt Report", M, 11); d.setFont("helvetica","normal"); d.setFontSize(10); d.text(sub, M, 17.5);
+    d.text("Generated " + new Date().toLocaleString("en-GB"), W - M, 17.5, { align: "right" }); d.setTextColor(30); y = 31; };
   head();
-  const ops=[...new Set(L.map(l=>l.operator))].join(", ");
-  doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Summary",M,y);y+=6;
-  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(`Total leaks: ${L.length}`,M,y);y+=5;
-  doc.text(doc.splitTextToSize("Operator(s): "+ops,W-2*M),M,y);y+=7;
-  const count=k=>{const m={};L.forEach(l=>{const v=k==="type"?l.type.split(":")[0]:l[k];m[v]=(m[v]||0)+1});return m};
-  const tbl=(title,m,x)=>{let yy=y;doc.setFont("helvetica","bold");doc.text(title,x,yy);doc.text("Count",x+70,yy,{align:"right"});yy+=1.5;doc.setDrawColor(200);doc.line(x,yy,x+72,yy);yy+=5;doc.setFont("helvetica","normal");
-    Object.entries(m).forEach(([k,v])=>{doc.text(k,x,yy);doc.text(String(v),x+70,yy,{align:"right"});yy+=5.5});return yy};
-  y=Math.max(tbl("By area",count("area"),M),tbl("By leak type",count("type"),M+92))+6;
-  L.forEach((l,i)=>{const h=l.photos.length?74:22;if(y+h>285){doc.addPage();head()}
-    doc.setFillColor(215,25,32);doc.rect(M,y-4,1.6,h-6,"F");
-    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(`${i+1}. ${l.equipment}`,M+5,y);
-    doc.setFont("helvetica","normal");doc.setFontSize(9.5);
-    doc.text(`Area: ${l.area}    Type: ${l.type}    Operator: ${l.operator}    Time: ${fmtTime(l.ts)}`,M+5,y+5.5);
-    let x=M+5;l.photos.forEach(p=>{const pr=doc.getImageProperties(p);const ih=54,iw=Math.min(57,ih*pr.width/pr.height);doc.addImage(p,"JPEG",x,y+9,iw,ih);x+=iw+3});
-    y+=h;doc.setDrawColor(225);doc.line(M,y-5,W-M,y-5)});
-  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Page ${p} of ${n}`,W-M,292,{align:"right"})}
-  return doc}
-const pdfName=()=>`CCI Leakage Hunt ${$("day").value}${$("fArea").value?" "+$("fArea").value:""}.pdf`;
-$("dl").onclick=()=>{const L=shown();if(!L.length)return;try{buildPdf(L).save(pdfName());$("note").textContent="PDF saved to your Downloads."}catch(e){$("note").textContent="The PDF could not be created."}};
-$("share").onclick=async()=>{const L=shown();if(!L.length)return;
-  try{const blob=buildPdf(L).output("blob");const file=new File([blob],pdfName(),{type:"application/pdf"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Leakage Hunt Report"});$("note").textContent=""}
-    else{buildPdf(L).save(pdfName());$("note").textContent="Sharing isn't supported here, so the PDF was downloaded instead. Send it from your Downloads."}}
-  catch(e){if(e&&e.name!=="AbortError")$("note").textContent="Could not share the PDF. Try Download instead."}};
-
-/* ---- offline support ---- */
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const fx = L.filter(l => l.fixed).length;
+  d.setFont("helvetica","bold"); d.setFontSize(12); d.text("Summary", M, y); y += 6;
+  d.setFont("helvetica","normal"); d.setFontSize(10); d.text(`Total leaks: ${L.length}     Open: ${L.length - fx}     Fixed: ${fx}`, M, y); y += 5;
+  d.text(d.splitTextToSize("Operator(s): " + [...new Set(L.map(l => l.operator))].join(", "), W - 2*M), M, y); y += 7;
+  const count = k => { const m = {}; L.forEach(l => { const v = k === "type" ? String(l.type).split(":")[0] : l[k]; m[v] = (m[v] || 0) + 1; }); return m; };
+  const tbl = (title, m, x) => { let yy = y; d.setFont("helvetica","bold"); d.text(title, x, yy); d.text("Count", x + 70, yy, { align: "right" }); yy += 1.5; d.setDrawColor(200); d.line(x, yy, x + 72, yy); yy += 5; d.setFont("helvetica","normal");
+    Object.entries(m).forEach(([k, v]) => { d.text(k, x, yy); d.text(String(v), x + 70, yy, { align: "right" }); yy += 5.5; }); return yy; };
+  y = Math.max(tbl("By area", count("area"), M), tbl("By leak type", count("type"), M + 92)) + 6;
+  L.forEach((l, i) => { const ps = l.photos.filter(isImg), h = ps.length ? 74 : 22; if (y + h > 285) { d.addPage(); head(); }
+    const c = l.fixed ? [18,122,58] : [200,120,0]; d.setFillColor(...c); d.rect(M, y - 4, 1.6, h - 6, "F");
+    d.setFont("helvetica","bold"); d.setFontSize(11); d.text(`${i+1}. ${l.equipment}`, M + 5, y);
+    d.setTextColor(...c); d.text(l.fixed ? "FIXED" : "OPEN", W - M, y, { align: "right" }); d.setTextColor(30);
+    d.setFont("helvetica","normal"); d.setFontSize(9.5);
+    d.text(`Area: ${l.area}    Type: ${l.type}    Operator: ${l.operator}    Time: ${fmtTime(l.ts)}${l.fixed && l.fixedAt ? "    Fixed: " + new Date(l.fixedAt).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}) : ""}`, M + 5, y + 5.5);
+    let x = M + 5; ps.forEach(p => { const pr = d.getImageProperties(p); const ih = 54, iw = Math.min(57, ih * pr.width / pr.height); d.addImage(p, "JPEG", x, y + 9, iw, ih); x += iw + 3; });
+    y += h; d.setDrawColor(225); d.line(M, y - 5, W - M, y - 5); });
+  const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p); d.setFontSize(8); d.setTextColor(120); d.text(`Page ${p} of ${n}`, W - M, 292, { align: "right" }); }
+  return d;
 }
+const pdfName = () => `CCI Leakage Hunt ${$("day").value}${$("fArea").value ? " " + $("fArea").value : ""}${isAdmin && $("fOp").value ? " " + $("fOp").value : ""}.pdf`;
+$("dl").onclick = async () => { try { buildPdf(await pdfRows()).save(pdfName()); $("note").textContent = "PDF saved to your Downloads."; } catch (e) { $("note").textContent = "The PDF could not be created."; } };
+$("share").onclick = async () => { try { const d = buildPdf(await pdfRows()); const file = new File([d.output("blob")], pdfName(), { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Leakage Hunt Report" });
+    else { d.save(pdfName()); $("note").textContent = "Sharing isn't supported here, so the PDF was downloaded instead."; } }
+  catch (e) { if (e && e.name !== "AbortError") $("note").textContent = "Could not share the PDF. Try Download instead."; } };
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
 </script>
 </body>
 </html>
