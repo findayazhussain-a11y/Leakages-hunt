@@ -1,7 +1,7 @@
 // Offline support: keeps the app files on the phone so it opens with no signal.
 // Change VERSION whenever you upload new files, so phones pick up the update.
-const VERSION = "leakhunt-fb-v1";
-const FILES = ["./", "index.html", "firebase-config.js", "jspdf.umd.min.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const VERSION = "leakhunt-fb-v2";
+const FILES = ["./", "index.html", "firebase-config.js", "jspdf.umd.min.js", "jspdf.plugin.autotable.min.js", "exceljs.min.js", "logo.png", "manifest.json", "icon-192.png", "icon-512.png"];
 const SDK = "https://www.gstatic.com/firebasejs/";
 
 self.addEventListener("install", e => {
